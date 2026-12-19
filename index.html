@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Katanas !</title>
+<meta name="claude:search" content="Katanas ! est un jeu de plateau coopératif aux dés pour enfants, jouable dans le navigateur sur un seul écran, seul ou à plusieurs. Des héros armés de katanas tranchent des zombies et des aliens dans une ville de nuit, détruisent trois antennes puis battent le boss Zorg, sans laisser les hordes de zombies envahir le dojo. On lance trois dés et on place chacun sur un déplacement, un monstre, une antenne, un soin ou un ami. Plateau en anneau autour d'un dojo, sprites dessinés, style cartoon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17141f;--panel:#231e30;--line:#3b3350;--ink:#f6f1ff;--dim:#b9b0cc;--moon:#ffd23f;--red:#ff4d4d;--zom:#8ccf5a;--ali:#d16bff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header,.game,.rules{max-width:1240px;margin:0 auto;padding-left:max(16px,2.5vw);padding-right:max(16px,2.5vw)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-top:10px;padding-bottom:8px}
+.home{display:block;color:var(--dim);font-size:14px;text-decoration:none}
+.home:hover,.home:focus-visible{color:var(--ink);text-decoration:underline}
+h1{font:400 clamp(36px,5vw,52px)/1.05 Bangers,Impact,sans-serif;letter-spacing:.02em;margin:0;color:var(--moon)}
+.gauge{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gauge b{font-weight:800}
+.slots{display:flex;gap:4px}
+.slots i{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);background:#0d0b13}
+.slots i.on{background:var(--red);border-color:#ff9a9a}
+button{font:800 16px Nunito,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--moon);color:#1d1606}
+.red{background:var(--red);color:#fff}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:14px 18px;align-items:start;padding-bottom:24px;-webkit-user-select:none;user-select:none}
+#board{width:100%;max-width:max(420px,calc(100dvh - 90px));display:block;margin:0 auto;touch-action:manipulation}
+.side{display:grid;gap:12px;align-content:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.who{display:flex;gap:12px;align-items:center}
+.who svg{width:64px;height:64px;flex:none}
+.who h2{font:400 30px/1.05 Bangers,Impact,sans-serif;letter-spacing:.02em;margin:0}
+.who p{margin:2px 0 0;color:var(--dim);font-size:14px;line-height:1.35}
+.hearts{display:flex;gap:3px;margin-top:4px}
+.hearts svg{width:20px;height:20px}
+.tray{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;min-height:72px;align-items:center}
+.die{width:66px;height:66px;padding:7px;border-radius:14px;background:#fffaf0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;box-shadow:0 5px 0 #9c8f78;transition:transform .12s}
+.die i{width:12px;height:12px;border-radius:50%;background:#1d1606;visibility:hidden}
+.die i.p{visibility:visible}
+.die.sel{transform:translateY(-6px);box-shadow:0 0 0 4px var(--moon),0 9px 0 #9c8f78}
+.die.used{opacity:.18;box-shadow:none}
+.die.gift{background:#ffe08a}
+.die.roll{animation:sh .35s ease-out}
+@keyframes sh{30%{transform:rotate(-14deg) scale(1.08)}70%{transform:rotate(10deg)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#hint{margin:12px 0 0;font-size:15px;line-height:1.4;min-height:42px}
+#hint b{color:var(--moon)}
+#danger{margin:8px 0 0;font-weight:800}
+#danger.bad{color:var(--red)}
+#danger.ok{color:var(--zom)}
+.team{display:grid;gap:8px}
+#zorg h2{font:400 28px/1.05 Bangers,Impact,sans-serif;letter-spacing:.02em;margin:0 0 8px;color:#ff8c42}
+.shields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shields button{height:auto;padding:8px 6px;background:#1b1726;color:var(--ink);border:3px solid var(--line);display:grid;gap:2px;line-height:1.2}
+.shields button small{font-weight:600;color:var(--dim);font-size:13px}
+.shields button:disabled{opacity:1;cursor:default}
+.shields button.done{opacity:.35;text-decoration:line-through}
+.shields button.can{border-color:var(--moon)}
+.mate{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.mate svg{width:40px;height:40px}
+.mate .hearts svg{width:15px;height:15px}
+.mate small{color:var(--dim)}
+.mate .res{width:34px;height:34px;padding:4px;border-radius:8px;box-shadow:0 3px 0 #9c8f78}
+.mate .res i{width:6px;height:6px}
+#log{list-style:none;margin:0;padding:0;font-size:14px;color:var(--dim);max-height:150px;overflow:auto}
+#log li{padding:4px 0;border-top:1px solid var(--line)}
+#log li:first-child{border-top:0;color:var(--ink)}
+.zone-hit{cursor:pointer}
+.ok-t{animation:pu 1.1s ease-in-out infinite}
+@keyframes pu{50%{opacity:.35}}
+.pop{animation:po .6s ease-out forwards;pointer-events:none}
+@keyframes po{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.6)}}
+.pop,.ok-t{transform-box:fill-box;transform-origin:center}
+#setup{position:fixed;inset:0;background:#0b0910e8;display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
+#setup[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:720px;width:100%}
+.card h2{font:400 40px/1.05 Bangers,Impact,sans-serif;letter-spacing:.02em;margin:0 0 4px;color:var(--moon)}
+.card p{margin:0 0 12px;color:var(--dim)}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.pick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 10px;min-height:44px;height:auto;background:#1b1726;border:3px solid var(--line);color:var(--ink);text-align:center;line-height:1.25}
+.pick svg{width:64px;height:64px}
+.pick small{font-weight:600;color:var(--dim);font-size:13px}
+.pick[aria-pressed=true]{border-color:var(--moon);background:#2e2638}
+.lv{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.lv button[aria-pressed=true]{background:var(--moon);color:#1d1606}
+#banner{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:6;text-align:center;pointer-events:none}
+#banner div{font:400 clamp(44px,9vw,96px)/1 Bangers,Impact,sans-serif;color:var(--moon);text-shadow:0 6px 0 #000}
+.rules{padding-top:24px;padding-bottom:48px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 40px}
+.rules h2{font:400 40px/1.05 Bangers,Impact,sans-serif;letter-spacing:.02em;margin:0;grid-column:1/-1;color:var(--moon)}
+.rules h3{font:900 18px/1.2 Nunito,sans-serif;margin:14px 0 4px}
+.rules p,.rules ul{margin:0 0 8px;max-width:62ch}
+.rules ul{padding-left:20px}
+@media(max-width:880px){.game{grid-template-columns:minmax(0,1fr)}#board{max-width:640px}}
+@media(prefers-reduced-motion:reduce){.ok-t,.pop,.die.roll{animation:none}.die{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><a class="home" href="https://mkowalsk.github.io/jeux/">← Tous les jeux</a><h1>Katanas !</h1></div>
+  <div class="gauge"><b>Invasion</b><div class="slots" id="slots" aria-label="Jauge d'invasion"></div><span id="gtxt"></span></div>
+  <div class="row" style="margin:0"><button class="ghost" id="newg">Nouvelle partie</button><button class="ghost" id="rulesb">Règles</button></div>
+</header>
+
+<main class="game">
+  <svg id="board" viewBox="0 0 1000 1000" role="img" aria-label="Plateau : le Dojo au centre et six quartiers autour"></svg>
+  <div class="side">
+    <section class="panel" id="turn" aria-live="polite">
+      <div class="who" id="who"></div>
+      <div class="tray" id="tray"></div>
+      <p id="hint"></p>
+      <div class="row" id="btns"></div>
+      <p id="danger"></p>
+    </section>
+    <section class="panel" id="zorg" hidden></section>
+    <section class="panel team" id="team"></section>
+    <section class="panel"><ul id="log"></ul></section>
+  </div>
+</main>
+
+<section class="rules" id="rules">
+  <h2>Règles</h2>
+  <div>
+    <h3>Le but</h3>
+    <p>Les aliens ont réveillé les zombies du Cimetière. Détruisez ensemble les trois antennes aliens, puis battez Zorg, leur chef. Tout le monde gagne ou perd ensemble.</p>
+    <h3>On perd si…</h3>
+    <p>…la jauge d'invasion est pleine. Elle monte de 1 quand une horde de zombies attaque le Dojo, de 1 quand un monstre devrait arriver dans un quartier qui en a déjà 3, et de 2 quand un héros tombe KO. Le héros KO revient au Dojo avec tous ses cœurs.</p>
+    <h3>Seul ?</h3>
+    <p>Tu joues deux héros, l'un après l'autre.</p>
+  </div>
+  <div>
+    <h3>Ton tour</h3>
+    <p>Lance les 3 dés. Tu peux en relancer une fois, avant d'en utiliser un. Puis touche un dé, et touche ce que tu veux en faire :</p>
+    <ul>
+      <li><b>Bouger</b> : n'importe quel dé, vers un lieu voisin. Le Dojo touche tous les quartiers.</li>
+      <li><b>Zombie 3+</b> : un dé de 3 ou plus le tranche.</li>
+      <li><b>Alien =7</b> : des dés (1, 2 ou 3) qui font exactement 7 cassent son bouclier.</li>
+      <li><b>Antenne</b> : elle perd autant de points que le dé. Les dégâts restent.</li>
+      <li><b>Soin</b> : un 1 ou un 2 rend un cœur. Au Dojo, n'importe quel dé. Sacha soigne mieux : regarde sa carte.</li>
+      <li><b>Donner</b> : un dé à un ami au même endroit. Il le garde pour son tour.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Les monstres</h3>
+    <p>À la fin de ton tour, les monstres de ton quartier te frappent : 1 cœur chacun. Les aliens tirent aussi sur les quartiers voisins. Au Dojo, personne ne peut te toucher.</p>
+    <p>Puis on lance le dé de menace et on regarde le quartier de ce numéro. S'il y a déjà 2 zombies ou plus, c'est une <b>horde</b> : elle attaque le Dojo et la jauge monte de 1. Ensuite un nouveau monstre arrive dans ce quartier : un alien s'il y a une antenne, sinon un zombie. Ne laisse pas les zombies s'entasser !</p>
+    <h3>Zorg</h3>
+    <p>Quand la dernière antenne tombe, Zorg atterrit. Il frappe fort : 2 cœurs dans son quartier, 1 à côté. Casse ses trois boucliers, dans l'ordre que tu veux : un total de 8 avec deux dés, un double, une suite de trois dés comme 3-4-5.</p>
+  </div>
+</section>
+
+<div id="setup">
+  <div class="card">
+    <h2>Qui part en mission ?</h2>
+    <p>Choisis 2, 3 ou 4 héros. Seul, tu en joues deux.</p>
+    <div class="picks" id="picks"></div>
+    <p>Niveau</p>
+    <div class="lv" id="lv"></div>
+    <button class="go" id="start">C'est parti !</button>
+  </div>
+</div>
+<div id="banner" aria-live="assertive"></div>
+
+<script src="engine.js?v=2026-12-19c"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const Z = K.ZONES;
+const COL = { rapide: '#ff5d5d', costaud: '#ff9f1c', chanceuse: '#4cc9f0', soigneur: '#ffe066' };
+const SKIN = { rapide: '#f1c7a1', costaud: '#c68863', chanceuse: '#f6d2b3', soigneur: '#8d5a3b' };
+const TILE = ['#3a2f52', '#4b4560', '#7a3b33', '#2f5a3a', '#25576a', '#6a3266', '#2c4a78'];
+const short = r => K.ROLES[r].n.split(' ')[0];
+const AU = ['au Dojo', 'au Cimetière', 'à l\u2019École', 'au Parc', 'au Supermarché', 'à la Fête foraine', 'au Port'];
+const DE = ['du Dojo', 'du Cimetière', 'de l\u2019École', 'du Parc', 'du Supermarché', 'de la Fête foraine', 'du Port'];
+const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+const RAD = 330, TR = 158;
+const ctr = q => q === 0 ? [500, 500] : [500 + RAD * Math.cos((q - 1) * Math.PI / 3 - Math.PI / 2), 500 + RAD * Math.sin((q - 1) * Math.PI / 3 - Math.PI / 2)];
+
+let s = null, sel = [], busy = false, log = [], rolled = false;
+let setup = { roles: ['rapide', 'costaud'], level: 'normal' };
+
+/* ---------- dessins ---------- */
+const heart = on => `<svg viewBox="0 0 20 20"><path d="M10 17.5 2.6 10.3A4.4 4.4 0 0 1 10 4.6a4.4 4.4 0 0 1 7.4 5.7z" fill="${on ? '#ff4d4d' : '#3b3350'}" stroke="${on ? '#ffb3b3' : '#544a6c'}" stroke-width="1.2"/></svg>`;
+const dieHTML = (v, cls = '', attrs = '') => `<button class="die ${cls}" ${attrs}>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<i class="${PIPS[v].includes(i) ? 'p' : ''}"></i>`).join('')}</button>`;
+const dieSVG = (x, y, v, w = 40) => {
+  const d = w / 4, pos = [[-d, -d], [0, -d], [d, -d], [-d, 0], [0, 0], [d, 0], [-d, d], [0, d], [d, d]];
+  return `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="${-w / 2}" width="${w}" height="${w}" rx="${w / 5}" fill="#fffaf0" stroke="#9c8f78" stroke-width="2"/>${PIPS[v].map(i => `<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="${w / 11}" fill="#1d1606"/>`).join('')}</g>`;
+};
+function heroSVG(role, x, y, k = 1) {
+  const c = COL[role], sk = SKIN[role];
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <ellipse cx="0" cy="30" rx="22" ry="6" fill="#0006"/>
+    <path d="M-20 30C-20 6-12-2 0-2S20 6 20 30z" fill="${c}"/><path d="M4-2C14 0 20 8 20 30H8C10 14 8 4 4-2z" fill="#0003"/>
+    <circle cy="-16" r="16" fill="${sk}"/><path d="M-16-20h32v7h-32z" fill="${c}"/><path d="M14-18l12-4-4 9z" fill="${c}"/>
+    <circle cx="-6" cy="-12" r="2.6" fill="#1d1606"/><circle cx="6" cy="-12" r="2.6" fill="#1d1606"/>
+    <path d="M-5-5q5 4 10 0" stroke="#1d1606" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M14 26 36-22" stroke="#e8eef5" stroke-width="5" stroke-linecap="round"/><path d="M14 26 18 17" stroke="#3b2a1a" stroke-width="7" stroke-linecap="round"/><path d="M12 16l11 6" stroke="#d4a017" stroke-width="4" stroke-linecap="round"/>
+  </g>`;
+}
+function zombieSVG(x, y, v, k = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <ellipse cx="0" cy="34" rx="24" ry="6" fill="#0006"/>
+    <path d="M-18 34V6q0-8 8-8h20q8 0 8 8v28l-6-5-6 5-6-5-6 5-6-5z" fill="#5d6b8a"/>
+    <path d="M-18 6-40 0M18 6 40 0" stroke="#8ccf5a" stroke-width="9" stroke-linecap="round"/>
+    <circle cy="-18" r="19" fill="#8ccf5a"/><path d="M4-36q12 4 14 16-4-10-14-16z" fill="#6aa83f"/>
+    <circle cx="-7" cy="-20" r="6" fill="#fff"/><circle cx="-7" cy="-19" r="2.6" fill="#1d1606"/><circle cx="8" cy="-21" r="4" fill="#fff"/><circle cx="8" cy="-20" r="2" fill="#1d1606"/>
+    <path d="M-9-7h18" stroke="#1d1606" stroke-width="2.5"/><path d="M-5-10v6M0-10v6M5-10v6" stroke="#1d1606" stroke-width="1.6"/>
+    <path d="M10-34l5 6M14-34l-3 5" stroke="#3d5a26" stroke-width="2"/>
+    <g transform="translate(0 16)"><circle r="15" fill="#fff" stroke="#1d1606" stroke-width="2.5"/><text y="6" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="17" fill="#1d1606">${v}+</text></g>
+  </g>`;
+}
+function alienSVG(x, y, v, k = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <ellipse cx="0" cy="34" rx="24" ry="6" fill="#0006"/>
+    <path d="M-14 32q-2-22 14-22t14 22z" fill="#a43fd6"/>
+    <path d="M-8-26-16-44M8-26 16-44" stroke="#d16bff" stroke-width="3"/><circle cx="-16" cy="-44" r="4" fill="#ffd23f"/><circle cx="16" cy="-44" r="4" fill="#ffd23f"/>
+    <ellipse cy="-12" rx="20" ry="18" fill="#d16bff"/><ellipse cx="-6" cy="-20" rx="6" ry="4" fill="#ffffff55"/>
+    <circle cy="-12" r="8" fill="#fff"/><circle cy="-11" r="4" fill="#1d1606"/>
+    <circle r="40" cy="-4" fill="#7fe7ff14" stroke="#7fe7ff" stroke-width="3" stroke-dasharray="6 5"/>
+    <g transform="translate(0 20)"><path d="M0-16 14-8v16L0 16-14 8v-16z" fill="#fff" stroke="#1d1606" stroke-width="2.5"/><text y="6" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="#1d1606">=${v}</text></g>
+  </g>`;
+}
+function antennaSVG(x, y, hp, max) {
+  const w = 60, f = hp / max;
+  return `<g transform="translate(${x} ${y})">
+    <path d="M-20 40 0-40 20 40" fill="none" stroke="#c9c2d9" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-15 20h30M-10 0h20M-5-20h10M-15 20 10 0M10 0-5-20M-10 0 15 20" stroke="#c9c2d9" stroke-width="2.5"/>
+    <circle cy="-44" r="8" fill="#ff4d4d"/><circle cy="-44" r="14" fill="#ff4d4d33"/>
+    <rect x="${-w / 2}" y="48" width="${w}" height="10" rx="5" fill="#0d0b13"/><rect x="${-w / 2}" y="48" width="${w * f}" height="10" rx="5" fill="#ff4d4d"/>
+    <text x="${-w / 2 - 8}" y="60" text-anchor="end" font-family="Nunito" font-weight="900" font-size="22" fill="#fff">${hp}</text>
+  </g>`;
+}
+function zorgSVG(x, y) {
+  return `<g transform="translate(${x} ${y})">
+    <ellipse cx="0" cy="58" rx="70" ry="10" fill="#0007"/>
+    <path d="M-40-4q0-44 40-44t40 44z" fill="#9be7ff88" stroke="#e6fbff" stroke-width="3"/>
+    <circle cy="-20" r="20" fill="#ff8c42"/><circle cx="-8" cy="-24" r="5" fill="#fff"/><circle cx="8" cy="-24" r="5" fill="#fff"/><circle cx="-8" cy="-23" r="2.5" fill="#1d1606"/><circle cx="8" cy="-23" r="2.5" fill="#1d1606"/>
+    <path d="M-9-11q9-6 18 0" stroke="#1d1606" stroke-width="3" fill="none"/>
+    <ellipse cy="6" rx="92" ry="24" fill="#8a93a8"/><ellipse cy="0" rx="92" ry="14" fill="#c4cbd8"/>
+    ${[-60, -30, 0, 30, 60].map(cx => `<circle cx="${cx}" cy="12" r="5" fill="#ffd23f"/>`).join('')}
+  </g>`;
+}
+const MOTIF = {
+  1: '<path d="M-30 30v-34a14 14 0 0 1 28 0v34zM10 30V0a12 12 0 0 1 24 0v30z" fill="#ffffff22"/>',
+  2: '<path d="M-36 30V-4l36-22 36 22v34zM-8 30V8h16v22z" fill="#ffffff22"/>',
+  3: '<circle cy="-8" r="26" fill="#ffffff22"/><path d="M-4 30V8h8v22z" fill="#ffffff22"/>',
+  4: '<path d="M-34-14h60l-8 28h-44zM-26 30a6 6 0 1 0 0-.1M14 30a6 6 0 1 0 0-.1" fill="#ffffff22"/>',
+  5: '<circle cy="-2" r="32" fill="none" stroke="#ffffff22" stroke-width="5"/><path d="M0-34V30M-32-2h64M-22-24l44 44M22-24l-44 44" stroke="#ffffff22" stroke-width="3"/>',
+  6: '<path d="M0-30v56M-16-18h32M-26 10q26 30 52 0" stroke="#ffffff22" stroke-width="7" fill="none" stroke-linecap="round"/>',
+};
+
+/* ---------- état ---------- */
+function save() {
+  try { localStorage.setItem('katanas-v1', JSON.stringify({ s, log })); } catch (e) { }
+}
+function load(data) {
+  let d = data && data.s ? data : null;
+  if (!d) try { d = JSON.parse(localStorage.getItem('katanas-v1') || 'null'); } catch (e) { d = null; }
+  if (d && d.s && d.s.heroes) { s = d.s; log = d.log || []; return true; }
+  return false;
+}
+const H = () => s.heroes[s.cur];
+const say = t => { log.unshift(t); log = log.slice(0, 30); };
+
+/* ---------- ce qu'on peut faire avec les dés choisis ---------- */
+const A = o => Object.assign({ dice: sel.slice() }, o);
+const ok = o => !busy && K.check(s, A(o));
+function antOk(q) { return !busy && sel.length > 0 && sel.every(i => K.check(s, { k: 'ant', dice: [i], q })); }
+function bossShield() { for (const sh of ['huit', 'dbl', 'suite']) if (ok({ k: 'boss', sh })) return sh; return null; }
+
+/* ---------- plateau ---------- */
+function monXY(q, j, n) { const [x, y] = ctr(q); const dx = n === 1 ? [0] : n === 2 ? [-50, 50] : [-86, 0, 86]; return [x + dx[j], y + 66]; }
+function heroXY(q, k, n) {
+  const [x, y] = ctr(q);
+  if (q === 0) return [x - 34 * (n - 1) + 68 * k, y + 52];
+  return [x + 34 - 26 * (n - 1) + 52 * k, y - 26];
+}
+function drawBoard() {
+  const h = H(), out = [];
+  out.push(`<defs><radialGradient id="sky" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#2b2340"/><stop offset="1" stop-color="#120f19"/></radialGradient></defs>`);
+  out.push(`<rect width="1000" height="1000" rx="28" fill="url(#sky)"/>`);
+  out.push(`<circle cx="880" cy="110" r="52" fill="#ffd23f"/><circle cx="902" cy="96" r="50" fill="#2a2240"/>`);
+  for (let i = 0; i < 40; i++) { const x = (i * 263) % 1000, y = (i * 151) % 1000; out.push(`<circle cx="${x}" cy="${y}" r="${1 + i % 3}" fill="#fff" opacity=".35"/>`); }
+  // routes
+  for (let q = 1; q <= 6; q++) {
+    const [x, y] = ctr(q), [x2, y2] = ctr(q % 6 + 1);
+    out.push(`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#4a4160" stroke-width="34" stroke-linecap="round"/><line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#7d7397" stroke-width="3" stroke-dasharray="14 14"/>`);
+    out.push(`<line x1="500" y1="500" x2="${x}" y2="${y}" stroke="#4a4160" stroke-width="30"/>`);
+  }
+  // Dojo
+  const dojoMove = h && ok({ k: 'move', to: 0 });
+  out.push(`<g class="zone-hit" data-zone="0"><circle cx="500" cy="500" r="128" fill="#5b1f1f" stroke="${dojoMove ? '#ffd23f' : '#8b3a3a'}" stroke-width="${dojoMove ? 8 : 4}"/>
+    <path d="M430 438h140l-24-26H454zM442 412h116l-18-20H460z" fill="#2a0f0f"/>
+    <text x="500" y="474" text-anchor="middle" font-family="Bangers" font-size="38" fill="#ffd23f" letter-spacing="1">Dojo</text></g>`);
+  // quartiers
+  for (let q = 1; q <= 6; q++) {
+    const [x, y] = ctr(q), z = s.zones[q], mv = h && ok({ k: 'move', to: q });
+    out.push(`<g class="zone-hit" data-zone="${q}"><circle cx="${x}" cy="${y}" r="${TR}" fill="${TILE[q]}" stroke="${mv ? '#ffd23f' : '#ffffff22'}" stroke-width="${mv ? 8 : 3}"/>
+      <g transform="translate(${x} ${y + 2})">${MOTIF[q]}</g>
+      <text x="${x}" y="${y - 104}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="26" fill="#fff">${Z[q]}</text>
+      ${dieSVG(x + 104, y - 92, q, 38)}</g>`);
+    if (z.m.filter(m => m.t === 'z').length >= (s.horde || 2)) out.push(`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${TR - 6}" fill="none" stroke="#8ccf5a" stroke-width="5" stroke-dasharray="16 10"/><text x="${x - 100}" y="${y - 76}" text-anchor="middle" font-family="Bangers" font-size="30" fill="#8ccf5a" stroke="#17141f" stroke-width="6" paint-order="stroke" letter-spacing="1">Horde !</text></g>`);
+    if (z.ant > 0) {
+      const ao = antOk(q);
+      out.push(`<g data-ant="${q}" class="zone-hit">${ao ? `<circle cx="${x - 100}" cy="${y - 52}" r="50" fill="none" stroke="#ffd23f" stroke-width="6" class="ok-t"/>` : ''}<g transform="translate(${x - 100} ${y - 66}) scale(.8)">${antennaSVG(0, 0, z.ant, s.antMax)}</g></g>`);
+    }
+  }
+  // Zorg
+  if (s.boss) { const [x, y] = ctr(s.boss.q); const t = bossShield(); out.push(`<g data-boss="1" class="zone-hit">${t ? `<ellipse cx="${x}" cy="${y - 118}" rx="104" ry="40" fill="none" stroke="#ffd23f" stroke-width="6" class="ok-t"/>` : ''}${zorgSVG(x, y - 128)}</g>`); }
+  // monstres
+  for (let q = 1; q <= 6; q++) {
+    const m = s.zones[q].m;
+    m.forEach((o, j) => {
+      const [x, y] = monXY(q, j, m.length);
+      const can = o.t === 'z' ? ok({ k: 'slash', q, m: j }) : ok({ k: 'zap', q, m: j });
+      out.push(`<g data-mon="${q},${j}" class="zone-hit">${can ? `<circle cx="${x}" cy="${y}" r="50" fill="#ffd23f33" stroke="#ffd23f" stroke-width="5" class="ok-t"/>` : ''}${o.t === 'z' ? zombieSVG(x, y, o.v, 1.12) : alienSVG(x, y, o.v, 1)}</g>`);
+    });
+  }
+  // héros
+  for (let q = 0; q <= 6; q++) {
+    const here = s.heroes.map((x, i) => i).filter(i => s.heroes[i].pos === q);
+    here.forEach((i, k) => {
+      const [x, y] = heroXY(q, k, here.length), me = i === s.cur && !s.over;
+      out.push(`${me ? `<circle cx="${x}" cy="${y + 8}" r="40" fill="${COL[s.heroes[i].role]}44"/>` : ''}${heroSVG(s.heroes[i].role, x, y, .85)}`);
+    });
+  }
+  // menaces annoncées : qui frappera si le héros finit ici
+  if (h && s.phase === 'act' && !s.over) {
+    const d = K.dmgAt(s, h.pos), [hx, hy] = ctr(h.pos);
+    d.from.forEach(f => { if (f.q !== h.pos) { const [x, y] = ctr(f.q); out.push(`<line x1="${x}" y1="${y}" x2="${hx}" y2="${hy}" stroke="#ff4d4d" stroke-width="5" stroke-dasharray="10 10" opacity=".8" pointer-events="none"/>`); } });
+  }
+  $('board').innerHTML = out.join('');
+}
+function pop(x, y, color) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ns = 'http://www.w3.org/2000/svg', c = document.createElementNS(ns, 'circle');
+  c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 46); c.setAttribute('fill', color); c.setAttribute('class', 'pop');
+  $('board').appendChild(c); setTimeout(() => c.remove(), 650);
+}
+
+/* ---------- panneau ---------- */
+function drawSide() {
+  const h = H(), R = K.ROLES[h.role];
+  $('who').innerHTML = `<svg viewBox="-40 -50 80 90">${heroSVG(h.role, 0, 0, 1)}</svg><div><h2>${short(h.role)} joue</h2><p>${R.d}</p><div class="hearts">${[1, 2, 3, 4, 5].map(i => heart(i <= h.hp)).join('')}</div></div>`;
+  const tray = [], btns = [];
+  if (s.over) {
+    tray.push(`<p style="margin:0;font-size:18px">${s.over === 'win' ? 'Zorg est vaincu, la ville est sauvée !' : 'La ville est envahie… On recommence ?'}</p>`);
+    btns.push(`<button class="go" data-b="new">Nouvelle partie</button>`);
+  } else if (s.phase === 'roll') {
+    tray.push(`<button class="go" data-b="roll" style="min-height:64px;font-size:20px;padding:0 26px">Lancer les dés</button>`);
+    if (h.res) tray.push(`<span style="color:var(--dim)">+ le dé offert</span>${dieHTML(h.res, 'gift', 'disabled style="width:44px;height:44px;padding:5px"')}`);
+  } else {
+    s.dice.forEach((d, i) => tray.push(dieHTML(d.v, `${d.used ? 'used' : ''} ${sel.includes(i) ? 'sel' : ''} ${d.gift ? 'gift' : ''} ${rolled && !d.gift ? 'roll' : ''}`, `data-d="${i}" ${d.used || busy ? 'disabled' : ''} aria-label="Dé ${d.v}${d.gift ? ', offert' : ''}" aria-pressed="${sel.includes(i)}"`)));
+    if (K.canReroll(s)) btns.push(`<button class="ghost" data-b="reroll" ${sel.length && sel.every(i => !s.dice[i].gift) ? '' : 'disabled'}>Relancer (${s.rerolls})</button>`);
+    if (sel.length === 1 && K.canBoost(s, sel[0])) btns.push(`<button class="ghost" data-b="boost">+1</button>`);
+    if (ok({ k: 'heal', h: s.cur })) btns.push(`<button class="ghost" data-b="heal" data-h="${s.cur}">Se soigner</button>`);
+    s.heroes.forEach((x, j) => {
+      if (j === s.cur) return;
+      if (ok({ k: 'heal', h: j })) btns.push(`<button class="ghost" data-b="heal" data-h="${j}">Soigner ${short(x.role)}</button>`);
+      if (ok({ k: 'give', h: j })) btns.push(`<button class="ghost" data-b="give" data-h="${j}">Donner à ${short(x.role)}</button>`);
+    });
+    btns.push(`<button class="red" data-b="end" ${busy ? 'disabled' : ''}>Fin du tour</button>`);
+  }
+  rolled = false;
+  $('tray').innerHTML = tray.join('');
+  $('btns').innerHTML = btns.join('');
+  $('hint').innerHTML = hint();
+  const dz = $('danger');
+  if (!s.over && s.phase === 'act') {
+    const d = K.dmgAt(s, h.pos).n;
+    dz.className = d ? 'bad' : 'ok';
+    dz.textContent = d ? `Si tu finis ton tour ici : −${d} cœur${d > 1 ? 's' : ''}${d >= h.hp ? ', KO !' : ''}` : (h.pos === 0 ? 'Au Dojo, tu es à l\u2019abri.' : 'Ici, personne ne peut te frapper.');
+  } else { dz.textContent = ''; dz.className = ''; }
+  const zb = $('zorg');
+  zb.hidden = !s.boss;
+  if (s.boss) zb.innerHTML = `<h2>Zorg ${AU[s.boss.q]}</h2><div class="shields">${Object.entries(K.SHIELDS).map(([k, S]) => { const done = s.boss.done[k], can = !done && ok({ k: 'boss', sh: k }); return `<button class="${done ? 'done' : ''} ${can ? 'can' : ''}" data-b="shield" data-sh="${k}" ${can ? '' : 'disabled'}>${S.n}<small>${S.d}</small></button>`; }).join('')}</div>`;
+  $('team').innerHTML = s.heroes.map((x, j) => `<div class="mate"><svg viewBox="-40 -50 80 90">${heroSVG(x.role, 0, 0, 1)}</svg><div><b>${short(x.role)}</b> <small>${Z[x.pos]}</small><div class="hearts">${[1, 2, 3, 4, 5].map(i => heart(i <= x.hp)).join('')}</div></div>${x.res ? dieHTML(x.res, 'gift res', 'disabled aria-label="Dé offert"') : '<span></span>'}</div>`).join('');
+  const sl = []; for (let i = 0; i < s.max; i++) sl.push(`<i class="${i < s.jauge ? 'on' : ''}"></i>`);
+  $('slots').innerHTML = sl.join(''); $('gtxt').textContent = `${s.jauge} / ${s.max}`;
+  $('log').innerHTML = log.map(t => `<li>${t}</li>`).join('');
+}
+function hint() {
+  if (s.over || s.phase !== 'act') return s.phase === 'roll' && !s.over ? 'Lance les dés !' : '';
+  if (busy) return 'Les monstres jouent…';
+  const free = K.free(s);
+  if (!free.length) return 'Plus de dés : touche <b>Fin du tour</b>.';
+  if (!sel.length) return K.canReroll(s) ? 'Touche un dé, puis ce que tu veux en faire. Pour relancer, choisis les dés puis <b>Relancer</b>.' : 'Touche un dé, puis ce que tu veux en faire.';
+  const tot = sel.reduce((a, i) => a + s.dice[i].v, 0), uses = [];
+  const h = H();
+  if (sel.length === 1) {
+    if ([0, 1, 2, 3, 4, 5, 6].some(q => ok({ k: 'move', to: q }))) uses.push('bouger');
+    if (s.zones[h.pos].m.some((m, j) => ok({ k: 'slash', q: h.pos, m: j }))) uses.push('trancher un zombie');
+  }
+  if (s.zones[h.pos].m.some((m, j) => ok({ k: 'zap', q: h.pos, m: j }))) uses.push('casser un alien');
+  if (h.pos > 0 && antOk(h.pos)) uses.push('frapper l\u2019antenne');
+  if (bossShield()) uses.push('casser un bouclier de Zorg');
+  if (s.heroes.some((x, j) => ok({ k: 'heal', h: j }))) uses.push('soigner');
+  if (s.heroes.some((x, j) => ok({ k: 'give', h: j }))) uses.push('donner à un ami');
+  const t = sel.length > 1 ? `Total : <b>${tot}</b>. ` : '';
+  return t + (uses.length ? `Tu peux : ${uses.join(', ')}. Les cibles brillent.` : (sel.length > 1 ? 'Ce total ne correspond à rien ici.' : 'Ce dé ne sert à rien ici. Garde-le pour bouger, ou donne-le à un ami.'));
+}
+function render() { drawBoard(); drawSide(); save(); }
+
+/* ---------- actions ---------- */
+function doAct(a, fx) {
+  if (!K.act(s, a)) return false;
+  sel = [];
+  const ev = s.ev.splice(0);
+  ev.forEach(e => {
+    if (e.k === 'slash') say(`${short(H().role)} tranche un zombie !`);
+    if (e.k === 'zap') say(`${short(H().role)} casse le bouclier d'un alien !`);
+    if (e.k === 'antDown') say(`L'antenne ${DE[e.q]} est détruite !`);
+    if (e.k === 'bossIn') say(`Zorg atterrit ${AU[e.q]} !`);
+    if (e.k === 'shield') say(`Un bouclier de Zorg tombe !`);
+    if (e.k === 'heal') say(`${short(s.heroes[e.h].role)} regagne ${e.n > 1 ? e.n + ' cœurs' : 'un cœur'}.`);
+    if (e.k === 'give') say(`${short(H().role)} donne un ${e.v} à ${short(s.heroes[e.h].role)}.`);
+  });
+  render();
+  if (fx) pop(fx[0], fx[1], fx[2]);
+  if (ev.some(e => e.k === 'bossIn')) banner('Zorg arrive !');
+  if (s.over === 'win') banner('Victoire !');
+  return true;
+}
+function banner(t) { const b = $('banner'); b.innerHTML = `<div>${t}</div>`; setTimeout(() => { b.innerHTML = ''; }, 1600); }
+
+$('board').addEventListener('click', e => {
+  if (busy || !s || s.over || s.phase !== 'act' || !sel.length) return;
+  const g = e.target.closest('[data-mon],[data-ant],[data-boss],[data-zone]');
+  if (!g) return;
+  const h = H();
+  if (g.dataset.mon) {
+    const [q, j] = g.dataset.mon.split(',').map(Number), m = s.zones[q].m[j], [x, y] = monXY(q, j, s.zones[q].m.length);
+    if (doAct(A({ k: m.t === 'z' ? 'slash' : 'zap', q, m: j }), [x, y, m.t === 'z' ? '#8ccf5a' : '#d16bff'])) return;
+  }
+  if (g.dataset.ant) {
+    const q = +g.dataset.ant;
+    if (antOk(q)) { const [x, y] = ctr(q); for (const i of sel.slice()) { if (s.zones[q].ant <= 0) break; K.act(s, { k: 'ant', dice: [i], q }); } sel = []; flushAnt(); pop(x - 100, y - 60, '#ff4d4d'); return; }
+  }
+  if (g.dataset.boss) { const sh = bossShield(); if (sh) { const [x, y] = ctr(s.boss.q); doAct(A({ k: 'boss', sh }), [x, y - 128, '#ffd23f']); return; } }
+  const q = g.closest('[data-zone]');
+  if (q) doAct(A({ k: 'move', to: +q.dataset.zone }));
+});
+function flushAnt() {
+  const ev = s.ev.splice(0);
+  ev.forEach(e => {
+    if (e.k === 'ant') say(`${short(H().role)} frappe l'antenne : −${e.v}.`);
+    if (e.k === 'antDown') say(`L'antenne ${DE[e.q]} est détruite !`);
+    if (e.k === 'bossIn') { say(`Zorg atterrit ${AU[e.q]} !`); banner('Zorg arrive !'); }
+  });
+  render();
+}
+
+const onPanel = e => {
+  const d = e.target.closest('[data-d]');
+  if (d && !busy) { const i = +d.dataset.d; sel = sel.includes(i) ? sel.filter(x => x !== i) : sel.concat(i); render(); return; }
+  const b = e.target.closest('[data-b]');
+  if (!b || busy) return;
+  const k = b.dataset.b;
+  if (k === 'new') { openSetup(); return; }
+  if (k === 'roll') { K.roll(s, Math.random); sel = []; rolled = true; render(); return; }
+  if (k === 'reroll') { K.reroll(s, sel, Math.random); sel = []; rolled = true; say(`${short(H().role)} relance.`); render(); return; }
+  if (k === 'boost') { K.boost(s, sel[0]); render(); return; }
+  if (k === 'heal' || k === 'give') { doAct(A({ k, h: +b.dataset.h })); return; }
+  if (k === 'end') endTurn();
+  if (k === 'shield') { const [x, y] = ctr(s.boss.q); doAct(A({ k: 'boss', sh: b.dataset.sh }), [x, y - 128, '#ffd23f']); }
+};
+$('turn').addEventListener('click', onPanel);
+$('zorg').addEventListener('click', onPanel);
+
+function endTurn() {
+  busy = true; sel = [];
+  const who = short(H().role);
+  K.endTurn(s, Math.random);
+  const ev = s.ev.splice(0), msgs = [];
+  let threat = null;
+  ev.forEach(e => {
+    if (e.k === 'hit') msgs.push(`Les monstres frappent ${who} : −${e.n} cœur${e.n > 1 ? 's' : ''}.`);
+    if (e.k === 'ko') msgs.push(`${who} est KO ! Retour au Dojo.`);
+    if (e.k === 'hungry') msgs.push(`Dé de menace : ${e.q}. La horde ${DE[e.q]} attaque le Dojo ! L'invasion avance.`);
+    if (e.k === 'spawn') { const pre = ev.some(x => x.k === 'hungry') ? '' : `Dé de menace : ${e.q}. `; threat = e.q; msgs.push(e.full ? `${pre}Plus de place ${AU[e.q]}, l'invasion avance !` : `${pre}Un ${e.t === 'z' ? 'zombie' : 'alien'} arrive ${AU[e.q]}.`); }
+    if (e.k === 'gauge' && e.why === 'ko') msgs.push(`L'invasion avance de 2.`);
+  });
+  msgs.forEach(say);
+  if (!msgs.length) say(`${who} finit son tour à l'abri.`);
+  render();
+  if (threat) {
+    const [x, y] = ctr(threat);
+    $('board').insertAdjacentHTML('beforeend', `<g id="threat">${dieSVG(500, 500, threat, 110)}<line x1="500" y1="500" x2="${x}" y2="${y}" stroke="#ffd23f" stroke-width="6" stroke-dasharray="12 10"/></g>`);
+    const t = s.zones[threat].m, last = t.length ? monXY(threat, t.length - 1, t.length) : [x, y];
+    setTimeout(() => pop(last[0], last[1], '#ff4d4d'), 300);
+  }
+  setTimeout(() => {
+    busy = false;
+    const th = document.getElementById('threat'); if (th) th.remove();
+    if (s.over === 'lose') banner('Envahis !');
+    render();
+  }, threat ? 1200 : 400);
+}
+
+/* ---------- mise en place ---------- */
+function drawSetup() {
+  $('picks').innerHTML = K.ROLE_KEYS.map(r => `<button class="pick" data-r="${r}" aria-pressed="${setup.roles.includes(r)}"><svg viewBox="-40 -50 80 90">${heroSVG(r, 0, 0, 1)}</svg><b>${K.ROLES[r].n}</b><small>${K.ROLES[r].d}</small></button>`).join('');
+  const n = setup.roles.length;
+  $('lv').innerHTML = Object.entries(K.LEVELS).map(([k, L]) => `<button class="ghost" data-l="${k}" aria-pressed="${setup.level === k}">${L.n} · jauge ${L.max[Math.max(2, n)]}</button>`).join('');
+  $('start').disabled = n < 2;
+  $('start').textContent = n < 2 ? 'Choisis au moins 2 héros' : 'C\u2019est parti !';
+}
+function openSetup() { if (s && s.heroes) setup.roles = s.heroes.map(h => h.role); $('setup').hidden = false; drawSetup(); }
+$('picks').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r; setup.roles = setup.roles.includes(r) ? setup.roles.filter(x => x !== r) : setup.roles.concat(r); drawSetup(); });
+$('lv').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; setup.level = b.dataset.l; drawSetup(); });
+$('start').addEventListener('click', () => {
+  if (setup.roles.length < 2) return;
+  s = K.newGame({ n: setup.roles.length, roles: setup.roles, level: setup.level }, Math.random);
+  s.ev = []; log = []; sel = []; busy = false;
+  say(`Mission lancée : ${s.heroes.map(h => short(h.role)).join(', ')}. Détruisez les trois antennes !`);
+  $('setup').hidden = true; render();
+});
+$('newg').addEventListener('click', openSetup);
+$('rulesb').addEventListener('click', () => $('rules').scrollIntoView({ behavior: 'smooth' }));
+addEventListener('keydown', e => { if (e.key === 'Escape' && s && s.heroes) $('setup').hidden = true; });
+
+function start(data) {
+  if (load(data)) { if (s.phase === 'monsters') s.phase = 'roll'; $('setup').hidden = true; render(); }
+  else { $('setup').hidden = false; drawSetup(); }
+}
+window.claude?.hot?.snapshot?.(() => ({ s, log }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
