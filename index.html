@@ -128,29 +128,52 @@ button:disabled{opacity:.4;cursor:default}
   <div>
     <h3>Le but</h3>
     <p>Les aliens ont réveillé les zombies du Cimetière. Détruisez ensemble les trois antennes aliens, puis battez Zorg, leur chef. Tout le monde gagne ou perd ensemble.</p>
+    <h3>La ville</h3>
+    <p>Le Dojo est au centre. Autour, six quartiers numérotés de 1 à 6 forment un anneau : chaque quartier touche ses deux voisins de l'anneau, et le Dojo touche tous les quartiers.</p>
+    <p>Au départ, tous les héros sont au Dojo avec 5 cœurs. Il y a un zombie dans chaque quartier impair, et une antenne gardée par un alien dans chaque quartier pair. Une antenne a 6 points par héros : 12 à deux, 18 à trois, 24 à quatre.</p>
+    <p>Chaque monstre porte un chiffre : de 2 à 5 pour un zombie, de 5 à 9 pour un alien.</p>
     <h3>On perd si…</h3>
-    <p>…la jauge d'invasion est pleine. Elle monte de 1 quand une horde de zombies attaque le Dojo, de 1 quand un monstre devrait arriver dans un quartier qui en a déjà 3, et de 2 quand un héros tombe KO. Le héros KO revient au Dojo avec tous ses cœurs.</p>
+    <p>…la jauge d'invasion est pleine. Elle monte de 1 quand une horde de zombies attaque le Dojo, de 1 quand un monstre devrait arriver dans un quartier qui en a déjà 3, et de 2 quand un héros tombe KO (0 cœur). Le héros KO revient au Dojo avec ses 5 cœurs, et perd le dé qu'on lui avait donné.</p>
     <h3>Seul ?</h3>
     <p>Tu joues deux héros, l'un après l'autre.</p>
   </div>
   <div>
     <h3>Ton tour</h3>
-    <p>Lance les 3 dés. Tu peux en relancer une fois, avant d'en utiliser un. Puis touche un dé, et touche ce que tu veux en faire :</p>
+    <p>Lance les 3 dés, plus le dé qu'un ami t'a donné s'il y en a un. Tu peux relancer une fois les dés que tu veux, sauf le dé donné, avant d'en utiliser un. Puis chaque dé sert à une action : touche un dé, et touche ce que tu veux en faire. Pour frapper un monstre ou une antenne, il faut être dans son quartier.</p>
     <ul>
-      <li><b>Bouger</b> : n'importe quel dé, vers un lieu voisin. Le Dojo touche tous les quartiers.</li>
-      <li><b>Zombie 3+</b> : un dé de 3 ou plus le tranche.</li>
-      <li><b>Alien =7</b> : des dés (1, 2 ou 3) qui font exactement 7 cassent son bouclier.</li>
-      <li><b>Antenne</b> : elle perd autant de points que le dé. Les dégâts restent.</li>
-      <li><b>Soin</b> : un 1 ou un 2 rend un cœur. Au Dojo, n'importe quel dé. Sacha soigne mieux : regarde sa carte.</li>
-      <li><b>Donner</b> : un dé à un ami au même endroit. Il le garde pour son tour.</li>
+      <li><b>Bouger</b> : n'importe quel dé t'emmène dans un lieu voisin. Un dé par pas.</li>
+      <li><b>Zombie</b> : un dé au moins égal à son chiffre le tranche. Un zombie 3 tombe avec un 3, un 4, un 5 ou un 6.</li>
+      <li><b>Alien</b> : 1, 2 ou 3 dés dont le total fait <b>exactement</b> son chiffre cassent son bouclier, et il disparaît. Un alien 7 tombe avec 3 + 4, ou avec 1 + 2 + 4.</li>
+      <li><b>Antenne</b> : un dé, et elle perd autant de points. Les dégâts restent d'un tour à l'autre. À 0, elle est détruite.</li>
+      <li><b>Soin</b> : un 1 ou un 2 te rend un cœur. Au Dojo, n'importe quel dé. On ne dépasse jamais 5 cœurs.</li>
+      <li><b>Donner</b> : un dé à un ami au même endroit. Il l'ajoute à son prochain lancer, sans pouvoir le relancer. On ne garde qu'un dé donné à la fois.</li>
+    </ul>
+    <p>Quand tu as fini, ou que tu ne veux plus jouer, termine ton tour : les dés qui restent sont perdus.</p>
+    <h3>Les héros</h3>
+    <ul>
+      <li><b>Yuki la Rapide</b> : un dé de déplacement l'emmène n'importe où.</li>
+      <li><b>Bruno le Costaud</b> : une fois par tour, ajoute 1 à un dé (jusqu'à 6).</li>
+      <li><b>Mila la Chanceuse</b> : deux relances au lieu d'une.</li>
+      <li><b>Sacha le Soigneur</b> : ses 1, 2 et 3 (au Dojo, tous ses dés) rendent 2 cœurs, à lui ou à un ami au même endroit.</li>
     </ul>
   </div>
   <div>
     <h3>Les monstres</h3>
-    <p>À la fin de ton tour, les monstres de ton quartier te frappent : 1 cœur chacun. Les aliens tirent aussi sur les quartiers voisins. Au Dojo, personne ne peut te toucher.</p>
-    <p>Puis on lance le dé de menace et on regarde le quartier de ce numéro. S'il y a déjà 2 zombies ou plus, c'est une <b>horde</b> : elle attaque le Dojo et la jauge monte de 1. Ensuite un nouveau monstre arrive dans ce quartier : un alien s'il y a une antenne, sinon un zombie. Ne laisse pas les zombies s'entasser !</p>
+    <p>À la fin de ton tour, les monstres de ton quartier te frappent : 1 cœur chacun. Les aliens des deux quartiers voisins de l'anneau tirent aussi sur toi : 1 cœur chacun. Au Dojo, personne ne peut te toucher. Seul le héros qui vient de jouer est frappé.</p>
+    <p>Puis on lance le dé de menace et on regarde le quartier de ce numéro :</p>
+    <ul>
+      <li>s'il y a déjà 2 zombies ou plus, c'est une <b>horde</b> : elle attaque le Dojo et la jauge monte de 1 ;</li>
+      <li>ensuite un nouveau monstre arrive dans ce quartier : un alien s'il y a une antenne ou Zorg, sinon un zombie. Si le quartier a déjà 3 monstres, il n'arrive pas, et la jauge monte de 1 à la place.</li>
+    </ul>
+    <p>Ne laisse pas les zombies s'entasser !</p>
     <h3>Zorg</h3>
-    <p>Quand la dernière antenne tombe, Zorg atterrit. Il frappe fort : 2 cœurs dans son quartier, 1 à côté. Casse ses trois boucliers, dans l'ordre que tu veux : un total de 8 avec deux dés, un double, une suite de trois dés comme 3-4-5.</p>
+    <p>Quand la dernière antenne tombe, Zorg atterrit dans son quartier et n'en bouge plus. Il frappe fort : 2 cœurs au héros qui finit son tour dans son quartier, 1 cœur dans les deux quartiers voisins de l'anneau. Pour le battre, casse ses trois boucliers, dans son quartier et dans l'ordre que tu veux :</p>
+    <ul>
+      <li><b>Total 8</b> : deux dés qui font exactement 8 ;</li>
+      <li><b>Double</b> : deux dés pareils ;</li>
+      <li><b>Suite</b> : trois dés qui se suivent, comme 3-4-5.</li>
+    </ul>
+    <p>Le troisième bouclier cassé, c'est gagné, tout de suite.</p>
   </div>
 </section>
 
