@@ -204,7 +204,7 @@ const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 
 const RAD = 330, TR = 158;
 const ctr = q => q === 0 ? [500, 500] : [500 + RAD * Math.cos((q - 1) * Math.PI / 3 - Math.PI / 2), 500 + RAD * Math.sin((q - 1) * Math.PI / 3 - Math.PI / 2)];
 
-let s = null, sel = [], busy = false, log = [], rolled = false;
+let s = null, sel = [], busy = false, log = [], rolled = false, note = '';
 let setup = { roles: ['rapide', 'costaud'], level: 'normal' };
 
 /* ---------- dessins ---------- */
@@ -330,7 +330,7 @@ function drawBoard() {
     if (z.m.filter(m => m.t === 'z').length >= (s.horde || 2)) out.push(`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${TR - 6}" fill="none" stroke="#8ccf5a" stroke-width="5" stroke-dasharray="16 10"/><text x="${x - 100}" y="${y - 76}" text-anchor="middle" font-family="Bangers" font-size="30" fill="#8ccf5a" stroke="#17141f" stroke-width="6" paint-order="stroke" letter-spacing="1">Horde !</text></g>`);
     if (z.ant > 0) {
       const ao = antOk(q);
-      out.push(`<g data-ant="${q}" class="zone-hit">${ao ? `<circle cx="${x - 100}" cy="${y - 52}" r="50" fill="none" stroke="#ffd23f" stroke-width="6" class="ok-t"/>` : ''}<g transform="translate(${x - 100} ${y - 66}) scale(.8)">${antennaSVG(0, 0, z.ant, s.antMax)}</g></g>`);
+      out.push(`<g data-ant="${q}" class="zone-hit"><rect x="${x - 140}" y="${y - 120}" width="80" height="110" rx="16" fill="transparent"/>${ao ? `<circle cx="${x - 100}" cy="${y - 52}" r="50" fill="none" stroke="#ffd23f" stroke-width="6" class="ok-t"/>` : ''}<g transform="translate(${x - 100} ${y - 66}) scale(.8)">${antennaSVG(0, 0, z.ant, s.antMax)}</g></g>`);
     }
   }
   // Zorg
@@ -341,7 +341,7 @@ function drawBoard() {
     m.forEach((o, j) => {
       const [x, y] = monXY(q, j, m.length);
       const can = o.t === 'z' ? ok({ k: 'slash', q, m: j }) : ok({ k: 'zap', q, m: j });
-      out.push(`<g data-mon="${q},${j}" class="zone-hit">${can ? `<circle cx="${x}" cy="${y}" r="50" fill="#ffd23f33" stroke="#ffd23f" stroke-width="5" class="ok-t"/>` : ''}${o.t === 'z' ? zombieSVG(x, y, o.v, 1.12) : alienSVG(x, y, o.v, 1)}</g>`);
+      out.push(`<g data-mon="${q},${j}" class="zone-hit"><circle cx="${x}" cy="${y}" r="50" fill="transparent"/>${can ? `<circle cx="${x}" cy="${y}" r="50" fill="#ffd23f33" stroke="#ffd23f" stroke-width="5" class="ok-t"/>` : ''}${o.t === 'z' ? zombieSVG(x, y, o.v, 1.12) : alienSVG(x, y, o.v, 1)}</g>`);
     });
   }
   // héros
@@ -410,6 +410,7 @@ function drawSide() {
 function hint() {
   if (s.over || s.phase !== 'act') return s.phase === 'roll' && !s.over ? 'Lance les dés !' : '';
   if (busy) return 'Les monstres jouent…';
+  if (note) return note;
   const free = K.free(s);
   if (!free.length) return 'Plus de dés : touche <b>Fin du tour</b>.';
   if (!sel.length) return K.canReroll(s) ? 'Touche un dé, puis ce que tu veux en faire. Pour relancer, choisis les dés puis <b>Relancer</b>.' : 'Touche un dé, puis ce que tu veux en faire.';
@@ -429,10 +430,33 @@ function hint() {
 }
 function render() { drawBoard(); drawSide(); save(); }
 
+/* Pourquoi un toucher sur une cible ne marche pas : on le dit, au lieu de ne rien faire. */
+function whyNot(g) {
+  const h = H(), tot = sel.reduce((a, i) => a + s.dice[i].v, 0), n = sel.length;
+  const tes = n === 1 ? `ton dé fait ${tot}` : `tes ${n} dés font ${tot}`;
+  if (g.dataset.mon) {
+    const [q, j] = g.dataset.mon.split(',').map(Number), m = s.zones[q].m[j], z = m.t === 'z';
+    if (q !== h.pos) return `Ce${z ? ' zombie' : 't alien'} est ${AU[q]} : pour ${z ? 'le trancher' : 'le casser'}, il faut d'abord aller dans son quartier.`;
+    if (!n) return z ? `Choisis d'abord un dé de ${m.v} ou plus, puis touche le zombie.` : `Choisis d'abord des dés qui font exactement ${m.v}, puis touche l'alien.`;
+    if (z) return n > 1 ? `Pour un zombie, il faut <b>un seul</b> dé de ${m.v} ou plus.` : `Ce zombie demande un dé de ${m.v} ou plus : ${tes}.`;
+    return n > 3 ? `Pour un alien, 3 dés au plus.` : `Cet alien demande un total d'exactement <b>${m.v}</b> : ${tes}.`;
+  }
+  if (g.dataset.ant) {
+    const q = +g.dataset.ant;
+    if (q !== h.pos) return `Cette antenne est ${AU[q]} : il faut d'abord aller dans son quartier.`;
+    return n ? 'L’antenne se frappe dé par dé.' : 'Choisis d’abord un ou des dés, puis touche l’antenne.';
+  }
+  if (g.dataset.boss) {
+    if (s.boss.q !== h.pos) return `Zorg est ${AU[s.boss.q]} : il faut d'abord aller dans son quartier.`;
+    return n ? `Ces dés ne cassent aucun bouclier (${tes}) : il faut 8 avec deux dés, un double, ou une suite de trois.` : 'Choisis d’abord des dés, puis touche Zorg.';
+  }
+  return '';
+}
+
 /* ---------- actions ---------- */
 function doAct(a, fx) {
   if (!K.act(s, a)) return false;
-  sel = [];
+  sel = []; note = '';
   const ev = s.ev.splice(0);
   ev.forEach(e => {
     if (e.k === 'slash') say(`${short(H().role)} tranche un zombie !`);
@@ -452,21 +476,24 @@ function doAct(a, fx) {
 function banner(t) { const b = $('banner'); b.innerHTML = `<div>${t}</div>`; setTimeout(() => { b.innerHTML = ''; }, 1600); }
 
 $('board').addEventListener('click', e => {
-  if (busy || !s || s.over || s.phase !== 'act' || !sel.length) return;
+  if (busy || !s || s.over || s.phase !== 'act') return;
   const g = e.target.closest('[data-mon],[data-ant],[data-boss],[data-zone]');
   if (!g) return;
   const h = H();
+  const explain = () => { const t = whyNot(g); if (t) { note = t; render(); } };
+  if (!sel.length) { explain(); return; }
   if (g.dataset.mon) {
     const [q, j] = g.dataset.mon.split(',').map(Number), m = s.zones[q].m[j], [x, y] = monXY(q, j, s.zones[q].m.length);
     if (doAct(A({ k: m.t === 'z' ? 'slash' : 'zap', q, m: j }), [x, y, m.t === 'z' ? '#8ccf5a' : '#d16bff'])) return;
   }
   if (g.dataset.ant) {
     const q = +g.dataset.ant;
-    if (antOk(q)) { const [x, y] = ctr(q); for (const i of sel.slice()) { if (s.zones[q].ant <= 0) break; K.act(s, { k: 'ant', dice: [i], q }); } sel = []; flushAnt(); pop(x - 100, y - 60, '#ff4d4d'); return; }
+    if (antOk(q)) { const [x, y] = ctr(q); for (const i of sel.slice()) { if (s.zones[q].ant <= 0) break; K.act(s, { k: 'ant', dice: [i], q }); } sel = []; note = ''; flushAnt(); pop(x - 100, y - 60, '#ff4d4d'); return; }
   }
   if (g.dataset.boss) { const sh = bossShield(); if (sh) { const [x, y] = ctr(s.boss.q); doAct(A({ k: 'boss', sh }), [x, y - 128, '#ffd23f']); return; } }
   const q = g.closest('[data-zone]');
-  if (q) doAct(A({ k: 'move', to: +q.dataset.zone }));
+  if (q && doAct(A({ k: 'move', to: +q.dataset.zone }))) return;
+  explain();
 });
 function flushAnt() {
   const ev = s.ev.splice(0);
@@ -480,14 +507,14 @@ function flushAnt() {
 
 const onPanel = e => {
   const d = e.target.closest('[data-d]');
-  if (d && !busy) { const i = +d.dataset.d; sel = sel.includes(i) ? sel.filter(x => x !== i) : sel.concat(i); render(); return; }
+  if (d && !busy) { const i = +d.dataset.d; sel = sel.includes(i) ? sel.filter(x => x !== i) : sel.concat(i); note = ''; render(); return; }
   const b = e.target.closest('[data-b]');
   if (!b || busy) return;
   const k = b.dataset.b;
   if (k === 'new') { openSetup(); return; }
-  if (k === 'roll') { K.roll(s, Math.random); sel = []; rolled = true; render(); return; }
-  if (k === 'reroll') { K.reroll(s, sel, Math.random); sel = []; rolled = true; say(`${short(H().role)} relance.`); render(); return; }
-  if (k === 'boost') { K.boost(s, sel[0]); render(); return; }
+  if (k === 'roll') { K.roll(s, Math.random); sel = []; note = ''; rolled = true; render(); return; }
+  if (k === 'reroll') { K.reroll(s, sel, Math.random); sel = []; note = ''; rolled = true; say(`${short(H().role)} relance.`); render(); return; }
+  if (k === 'boost') { K.boost(s, sel[0]); note = ''; render(); return; }
   if (k === 'heal' || k === 'give') { doAct(A({ k, h: +b.dataset.h })); return; }
   if (k === 'end') endTurn();
   if (k === 'shield') { const [x, y] = ctr(s.boss.q); doAct(A({ k: 'boss', sh: b.dataset.sh }), [x, y - 128, '#ffd23f']); }
@@ -496,7 +523,7 @@ $('turn').addEventListener('click', onPanel);
 $('zorg').addEventListener('click', onPanel);
 
 function endTurn() {
-  busy = true; sel = [];
+  busy = true; sel = []; note = '';
   const who = short(H().role);
   K.endTurn(s, Math.random);
   const ev = s.ev.splice(0), msgs = [];
@@ -539,7 +566,7 @@ $('lv').addEventListener('click', e => { const b = e.target.closest('[data-l]');
 $('start').addEventListener('click', () => {
   if (setup.roles.length < 2) return;
   s = K.newGame({ n: setup.roles.length, roles: setup.roles, level: setup.level }, Math.random);
-  s.ev = []; log = []; sel = []; busy = false;
+  s.ev = []; log = []; sel = []; busy = false; note = '';
   say(`Mission lancée : ${s.heroes.map(h => short(h.role)).join(', ')}. Détruisez les trois antennes !`);
   $('setup').hidden = true; render();
 });
