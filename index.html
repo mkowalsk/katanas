@@ -248,9 +248,11 @@ function alienSVG(x, y, v, k = 1) {
 function antennaSVG(x, y, hp, max) {
   const w = 60, f = hp / max;
   return `<g transform="translate(${x} ${y})">
-    <path d="M-20 40 0-40 20 40" fill="none" stroke="#c9c2d9" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M-15 20h30M-10 0h20M-5-20h10M-15 20 10 0M10 0-5-20M-10 0 15 20" stroke="#c9c2d9" stroke-width="2.5"/>
-    <circle cy="-44" r="8" fill="#ff4d4d"/><circle cy="-44" r="14" fill="#ff4d4d33"/>
+    <ellipse cy="40" rx="30" ry="8" fill="#d16bff38"/><path d="M-6 41-22 46M6 41 24 47M0 42 4 50" stroke="#14101c" stroke-width="2"/>
+    <path d="M-22 40-5-4M22 40 5-4M0 41V-4" stroke="#4a2f66" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-9-2 0-38 9-2Z" fill="#7d4bb0" stroke="#c79bff" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cy="-12" rx="14" ry="4" fill="none" stroke="#7fe7ff" stroke-width="2.5"/><ellipse cy="-24" rx="9" ry="3" fill="none" stroke="#7fe7ff" stroke-width="2"/>
+    <circle cy="-44" r="16" fill="#d16bff40"/><circle cy="-44" r="8" fill="#f2c4ff"/><circle cx="-2.5" cy="-46.5" r="2.5" fill="#fff"/>
     <rect x="${-w / 2}" y="48" width="${w}" height="10" rx="5" fill="#0d0b13"/><rect x="${-w / 2}" y="48" width="${w * f}" height="10" rx="5" fill="#ff4d4d"/>
     <text x="${-w / 2 - 8}" y="60" text-anchor="end" font-family="system-ui,sans-serif" font-weight="900" font-size="22" fill="#fff">${hp}</text>
   </g>`;
@@ -322,8 +324,13 @@ function decor(q) {
       return h + tree(-100, -70, 20) + tree(98, 92, 18) + tree(-96, 96, 15); }
     case 2: return `<rect x="-118" y="-128" width="236" height="62" rx="4" fill="#4a3c3b"/><path d="M-118 -97H118" stroke="#5d4c4a" stroke-width="3"/>`
       + [-80, -30, 20, 70].map(x => `<rect x="${x}" y="-120" width="18" height="10" rx="2" fill="#6d5c58"/>`).join('')
-      + `<rect x="-92" y="-10" width="184" height="112" rx="3" ${L} stroke-width="3"/><path d="M0 -10V102" ${L} stroke-width="3"/><circle cx="0" cy="46" r="20" ${L} stroke-width="3"/>`
-      + `<path d="M-92 26a24 24 0 0 1 0 40M92 26a24 24 0 0 0 0 40" ${L} stroke-width="3"/>` + tree(-112, 96, 14) + tree(112, 96, 14);
+      // préau accolé au bâtiment
+      + `<rect x="22" y="-66" width="96" height="48" fill="#3e3a40"/><path d="M22 -42H118" stroke="#4d4850" stroke-width="2"/>` + [30, 62, 94, 110].map(x => `<circle cx="${x}" cy="-20" r="2.5" fill="#5d5860"/>`).join('')
+      // marelle
+      + `<g ${L} stroke-width="2.5"><rect x="-104" y="84" width="24" height="24"/><rect x="-104" y="60" width="24" height="24"/><rect x="-116" y="36" width="24" height="24"/><rect x="-92" y="36" width="24" height="24"/><rect x="-104" y="12" width="24" height="24"/><rect x="-116" y="-12" width="24" height="24"/><rect x="-92" y="-12" width="24" height="24"/><path d="M-116 -12a24 24 0 0 1 48 0"/></g>`
+      // bancs et arbres de la cour
+      + `<rect x="36" y="104" width="40" height="8" rx="2" fill="#5b4a3a"/><rect x="92" y="54" width="8" height="34" rx="2" fill="#5b4a3a"/>`
+      + tree(-10, 40, 22) + tree(110, 108, 14);
     case 3: return `<path d="M-130 70C-60 40 -40 -40 20 -60S110 -70 130 -110" stroke="#4a4433" stroke-width="16" fill="none" stroke-linecap="round"/>`
       + `<ellipse cx="40" cy="40" rx="58" ry="34" fill="#1b3550"/><ellipse cx="26" cy="30" rx="22" ry="7" fill="#ffffff14"/>`
       + tree(-90, -50, 24) + tree(-40, -96, 20) + tree(96, -40, 18) + tree(-100, 30, 18) + tree(100, 96, 20) + tree(-30, 100, 16);
