@@ -139,7 +139,7 @@ button:disabled{opacity:.4;cursor:default}
     <p>Lance les 3 dés, plus le dé qu'un ami t'a donné s'il y en a un. Tu peux relancer une fois les dés que tu veux, sauf le dé donné, avant d'en utiliser un. Puis chaque dé sert à une action : touche un dé, et touche ce que tu veux en faire. Pour frapper un monstre ou une antenne, il faut être dans son quartier.</p>
     <ul>
       <li><b>Bouger</b> : n'importe quel dé t'emmène dans un lieu voisin. Un dé par pas.</li>
-      <li><b>Zombie</b> : un dé au moins égal à son chiffre le tranche. Un zombie 3 tombe avec un 3, un 4, un 5 ou un 6.</li>
+      <li><b>Zombie</b> : 1, 2 ou 3 dés dont le total fait <b>au moins</b> son chiffre le tranchent. Un zombie 5 tombe avec un 5, un 6, ou avec 4 + 3.</li>
       <li><b>Alien</b> : 1, 2 ou 3 dés dont le total fait <b>exactement</b> son chiffre cassent son bouclier, et il disparaît. Un alien 7 tombe avec 3 + 4, ou avec 1 + 2 + 4.</li>
       <li><b>Antenne</b> : un dé, et elle perd autant de points. Les dégâts restent d'un tour à l'autre. À 0, elle est détruite.</li>
       <li><b>Soin</b> : un 1 ou un 2 te rend un cœur. Au Dojo, n'importe quel dé. On ne dépasse jamais 5 cœurs.</li>
@@ -186,7 +186,7 @@ button:disabled{opacity:.4;cursor:default}
 </div>
 <div id="banner" aria-live="assertive"></div>
 
-<script src="engine.js?v=2026-12-19c"></script>
+<script src="engine.js?v=2026-12-20a"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -491,8 +491,8 @@ function hint() {
   const h = H();
   if (sel.length === 1) {
     if ([0, 1, 2, 3, 4, 5, 6].some(q => ok({ k: 'move', to: q }))) uses.push('bouger');
-    if (s.zones[h.pos].m.some((m, j) => ok({ k: 'slash', q: h.pos, m: j }))) uses.push('trancher un zombie');
   }
+  if (s.zones[h.pos].m.some((m, j) => ok({ k: 'slash', q: h.pos, m: j }))) uses.push('trancher un zombie');
   if (s.zones[h.pos].m.some((m, j) => ok({ k: 'zap', q: h.pos, m: j }))) uses.push('casser un alien');
   if (h.pos > 0 && antOk(h.pos)) uses.push('frapper l\u2019antenne');
   if (bossShield()) uses.push('casser un bouclier de Zorg');
@@ -510,8 +510,8 @@ function whyNot(g) {
   if (g.dataset.mon) {
     const [q, j] = g.dataset.mon.split(',').map(Number), m = s.zones[q].m[j], z = m.t === 'z';
     if (q !== h.pos) return `Ce${z ? ' zombie' : 't alien'} est ${AU[q]} : pour ${z ? 'le trancher' : 'le casser'}, il faut d'abord aller dans son quartier.`;
-    if (!n) return z ? `Choisis d'abord un dé de ${m.v} ou plus, puis touche le zombie.` : `Choisis d'abord des dés qui font exactement ${m.v}, puis touche l'alien.`;
-    if (z) return n > 1 ? `Pour un zombie, il faut <b>un seul</b> dé de ${m.v} ou plus.` : `Ce zombie demande un dé de ${m.v} ou plus : ${tes}.`;
+    if (!n) return z ? `Choisis d'abord des dés qui font ${m.v} ou plus, puis touche le zombie.` : `Choisis d'abord des dés qui font exactement ${m.v}, puis touche l'alien.`;
+    if (z) return n > 3 ? `Pour un zombie, 3 dés au plus.` : `Ce zombie demande ${m.v} ou plus : ${tes}.`;
     return n > 3 ? `Pour un alien, 3 dés au plus.` : `Cet alien demande un total d'exactement <b>${m.v}</b> : ${tes}.`;
   }
   if (g.dataset.ant) {

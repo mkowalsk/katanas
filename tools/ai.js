@@ -35,14 +35,14 @@ function value(s) {
   return v;
 }
 
-// Actions élaguées : déplacement et soin avec le plus petit dé possible, coup de katana avec le plus petit dé qui suffit.
+// Actions élaguées : déplacement et soin avec le plus petit dé possible (les coups de katana sont déjà réduits aux groupes sans dé de trop).
 function moves(s) {
   const all = K.actions(s);
   const best = {};
   const out = [];
   for (const a of all) {
     const v = s.dice[a.dice[0]].v;
-    if (a.k === 'move' || a.k === 'heal' || a.k === 'slash') {
+    if (a.k === 'move' || a.k === 'heal') {
       const key = a.k + ':' + (a.to ?? '') + ':' + (a.h ?? '') + ':' + (a.m ?? '');
       if (!best[key] || v < best[key].v) best[key] = { v, a };
     } else out.push(a);

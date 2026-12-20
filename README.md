@@ -31,6 +31,8 @@ Taux de victoire de l'équipe automatique avec les hordes (300 parties à 2 hér
 | 3 héros | 99 % (11) | 90 % (9) | 69 % (7) | 31 |
 | 4 héros | 96 % (11) | 89 % (8) | 72 % (6) | 39 |
 
+Depuis le 20/12, les zombies se tranchent au total de 1 à 3 dés (≥ N), et non plus avec un seul dé. Mêmes jauges : 97 / 90 / 77 % à 2 héros, 98 / 93 / 71 % à 3, 99 / 91 / 78 % à 4.
+
 `CALM=1` enlève les hordes, `HORDE=n` change leur seuil, `IGNORE=1` fait jouer une équipe qui ignore les hordes.
 
 Par paire de héros (avant les hordes ; 2 héros, 600 parties, jauge 5) : de 72 % (Mila + Sacha) à 85 % (Yuki + Bruno), une fois les soins de Sacha passés à 2 cœurs.

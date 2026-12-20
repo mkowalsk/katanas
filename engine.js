@@ -112,7 +112,7 @@ const hasAlien = (s, q) => s.zones[q].m.some(m => m.t === 'a');
 
 /* Une action : { k, dice: [indices], ... }
    move  { to }              n'importe quel dé : un lieu voisin (la Rapide : n'importe où)
-   slash { q, m }            un dé ≥ chiffre du zombie
+   slash { q, m }            des dés (1, 2 ou 3) dont le total ≥ chiffre du zombie
    zap   { q, m }            des dés (1, 2 ou 3) dont le total = exactement le chiffre de l'alien
    ant   { q }               un dé : l'antenne perd autant de points de vie (les dégâts restent)
    heal  { h }               un 1 ou un 2 (Soigneur : 1, 2, 3 ; au Dojo : tout dé) ; +1 cœur (Soigneur : +2)
@@ -129,7 +129,7 @@ function check(s, a) {
       return ds.length === 1 && a.to >= 0 && a.to <= 6 && a.to !== h.pos && (h.role === 'rapide' || adj(h.pos, a.to));
     case 'slash': {
       const m = a.q === h.pos && s.zones[a.q] && s.zones[a.q].m[a.m];
-      return ds.length === 1 && !!m && m.t === 'z' && v[0] >= m.v;
+      return ds.length <= 3 && !!m && m.t === 'z' && sum(v) >= m.v;
     }
     case 'zap': {
       const m = a.q === h.pos && s.zones[a.q] && s.zones[a.q].m[a.m];
@@ -201,7 +201,6 @@ function actions(s) {
   f.forEach(i => { const v = s.dice[i].v; if (!seen[v]) { seen[v] = 1; uniq.push(i); } });
   for (const i of uniq) {
     for (let q = 0; q <= 6; q++) push({ k: 'move', dice: [i], to: q });
-    s.zones[h.pos].m.forEach((m, j) => { if (m.t === 'z') push({ k: 'slash', dice: [i], q: h.pos, m: j }); });
     s.heroes.forEach((_, j) => { push({ k: 'heal', dice: [i], h: j }); push({ k: 'give', dice: [i], h: j }); });
     push({ k: 'ant', dice: [i], q: h.pos });
   }
@@ -209,6 +208,8 @@ function actions(s) {
   const groups = [];
   for (let k = 1; k <= 3; k++) { const sv = {}; combos(f, k).forEach(p => { const key = vals(s, p).sort().join(); if (!sv[key]) { sv[key] = 1; groups.push(p); } }); }
   s.zones[h.pos].m.forEach((m, j) => { if (m.t === 'a') groups.forEach(p => push({ k: 'zap', dice: p, q: h.pos, m: j })); });
+  // Zombie : seulement les groupes sans dé de trop (enlever un dé ferait passer sous le chiffre).
+  s.zones[h.pos].m.forEach((m, j) => { if (m.t === 'z') groups.forEach(p => { const t = sum(vals(s, p)); if (t >= m.v && vals(s, p).every(x => t - x < m.v)) push({ k: 'slash', dice: p, q: h.pos, m: j }); }); });
   if (s.boss && s.boss.q === h.pos) {
     pairs.forEach(p => { push({ k: 'boss', dice: p, sh: 'huit' }); push({ k: 'boss', dice: p, sh: 'dbl' }); });
     combos(f, 3).forEach(p => push({ k: 'boss', dice: p, sh: 'suite' }));
